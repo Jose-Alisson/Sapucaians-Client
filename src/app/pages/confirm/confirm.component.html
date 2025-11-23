@@ -1,0 +1,110 @@
+<app-modal [title]="'Confirmar'" #mConfirm (closeEvent)="navigate()" class="darken">
+    <section class="box_confirm" style="margin: 10px;">
+        <h3>✅ Pedido feito com sucesso!</h3>
+        <p>Para confirmar seu pedido, envie pelo WhatsApp:</p>
+        <button (click)="send && send()" style="
+    background-color: #25D366;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    border: none;
+    cursor: pointer;
+  ">
+            Confirmar via WhatsApp ✅
+        </button>
+    </section>
+</app-modal>
+<div>
+    <button (click)="back()" class="back"><i class="fi fi-sr-left"></i>&nbsp;&nbsp;&nbsp;Voltar</button>
+</div>
+<section [formGroup]="pessoalForm">
+    <h1>Pessoal <i class="fi fi-rr-user"></i></h1>
+    <app-input formControlName="name" [title]="'Nome'">
+        <app-validate validatorName="required" message="Campo obrigatório" />
+        <app-validate validatorName="maxlength" message="Nome muito grande" />
+    </app-input>
+    <app-input formControlName="cellphone" [title]="'Telefone'" [mask]="'(00) 0 0000-0000'">
+        <app-validate validatorName="required" message="Campo obrigatório" />
+    </app-input>
+</section>
+
+<section [formGroup]="addressForm" class="box_delivery">
+    <div class="toggle_button">
+        <button [class]="{active : deliveryMethod === 'pickup'}" (click)="setMethod('pickup')">Retirada</button>
+        <button [class]="{active : deliveryMethod === 'delivery'}" (click)="setMethod('delivery')">Entrega</button>
+    </div>
+
+    @if (deliveryMethod === 'delivery') {
+    <!-- <h1>Endereço <i class="fi fi-rr-postal-address"></i></h1> -->
+    <div class="line" style="border-bottom: 1px solid color-mix(in srgb, var(--cor-fundo-secundario), white 10%)"></div>
+    <app-input formControlName="rua" [title]="'Rua'">
+        <app-validate validatorName="required" message="Campo obrigatório" />
+        <app-validate validatorName="maxlength" message="Campo muito grande" />
+    </app-input>
+    <div style="display: flex; gap: 20px; align-items: center;">
+        <!-- <app-input formControlName="localidade" [title]="'Localidade'"></app-input> -->
+
+        <app-dropdown-row style="flex: 2;" [title]="addressForm.controls.localidade.value || 'Localidade'"
+            formControlName="localidade">
+            @for (locality of localities$ | async; track $index) {
+            <app-row-option [value]="locality.name" (optionalCallback)="setPrice(locality.price)">
+                <span>
+                    {{locality.name}} <p style="color: var(--cor-destaque);">{{locality.price | currency: 'BRL'}}</p>
+                </span>
+            </app-row-option>
+            }
+        </app-dropdown-row>
+
+        <app-input style="flex: 1;" formControlName="numero" [title]="'Numero'"></app-input>
+    </div>
+    }
+</section>
+
+<section [formGroup]="paymentForm">
+    <h1>Pagamento <i class="fi fi-rr-sack-dollar"></i></h1>
+    <div>
+        <app-dropdown-row formControlName="method" [title]="methodText[(paymentForm.controls.method.value | lowercase) || ''] || 'Pagemento'">
+            <app-row-option value="money" label="Dinheiro">Dinheiro</app-row-option>
+            <app-row-option value="card" label="Cartão">Cartão</app-row-option>
+            <app-row-option value="pix" label="Pix">Pix</app-row-option>
+        </app-dropdown-row>
+        <app-validate style="margin-top: 5px;" [control]="paymentForm.controls.method" validatorName="required"
+            message="Campo obrigatório" />
+    </div>
+    @if ((paymentForm.controls.method.value | lowercase) === 'money') {
+    <app-input formControlName="value" [title]="'Valor'" mask="separator" prefix="R$ " [dropMask]="true">
+        <app-validate validatorName="required" message="Campo obrigatório" />
+        <app-validate validatorName="hightValue"
+            [message]="'Valor menor que o total, falta ' + ((total - (paymentForm.controls.value.value || 0))| currency: 'BRL') + ' Reais'" />
+    </app-input>
+    }
+
+</section>
+
+@if (open) {
+<div style="display: flex;flex-direction: column; gap: 16px;align-items: flex-end;">
+    @if (deliveryValue() > 0) {
+    <h2 style="color: var(--cor-destaque);">Entrega: {{deliveryValue() | currency : 'BRL'}}</h2>
+    }
+    <h1 style="font-size: 2.4em; float: right;">Total: {{total | currency : 'BRL'}}</h1>
+    @if (correct()) {
+    @if (orderId) {
+    <Button class="confirm" (click)="updateOrder()" [disabled]="!correct()"><i
+            class="fi fi-rr-check-circle"></i>&nbsp;&nbsp;&nbsp;Alterar
+        Pedido</Button>
+    }
+    @else {
+    <Button class="confirm" (click)="confirm()" [disabled]="!correct()"><i
+            class="fi fi-rr-check-circle"></i>&nbsp;&nbsp;&nbsp;Confirmar
+        Pedido</Button>
+    }
+    } @else {
+    <button class="confirm" style="opacity: 0.7;" (click)="validateAll()">
+        <i class="fi fi-rr-check-circle"></i>&nbsp;&nbsp;&nbsp;Confirmar
+        Pedido</button>
+    }
+</div>
+}
+<br>

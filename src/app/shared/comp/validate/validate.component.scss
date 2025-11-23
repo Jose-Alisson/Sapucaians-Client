@@ -1,0 +1,33 @@
+:host {
+    display: block;
+    background: var(--bg-colorize);
+    border-radius: 0px 7px 7px 0px;
+}
+
+.validate {
+    font-size: 16px;
+    color: tomato;
+
+    div {
+        display: flex;
+        gap: 5px;
+        padding: 5px 10px;
+        border-radius: 0px 7px 7px 0px;
+        border-left: 4px solid tomato;
+        background: color-mix(in srgb, tomato 10%, transparent 80%);
+    }
+}
+
+
+.validate-message {
+    font-size: 16px;
+    color: var(--colorize, #e07a5f);
+    display: flex;
+    gap: 5px;
+    padding: 5px 10px;
+    margin-top: 2px;
+    //border-radius: 7px;
+    border-radius: 0px 7px 7px 0px;
+    border-left: 4px solid var(--colorize, tomato);
+    background: color-mix(in srgb, var(--colorize, tomato) 10%, transparent 80%);
+}

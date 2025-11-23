@@ -1,0 +1,10 @@
+li{
+    // background: #121212;
+    padding: 0px 12px;
+    transition: 0.2s;
+    cursor: pointer;
+
+    &:hover{
+        background: color-mix(in srgb, var(--cor-fundo-secundario), white 15%);
+    }
+}

@@ -1,0 +1,215 @@
+<app-sidebar [title]="'Carrinho'" #side [side]="'right'">
+    <div class="list-amount-content">
+        <div class="list-items">
+            @for(item of cartService.cart(); track $index){
+            <div class="item-product">
+                <div class="item-view">
+                    <img [src]="item.product.photo | async" />
+                </div>
+                <div class="item-description">
+                    <h3>{{ item.product.name }}</h3>
+                    <p class="descri">
+                        @if ((item?.atributes || []).length > 0) {
+                        <strong>({{getAttributeList(item?.atributes)}})</strong><br>
+                        {{item?.observation}}
+                        } @else if(item?.observation){
+                        {{item?.observation}}
+                        } @else {
+                        {{ item.product.description }}
+                        }
+                    </p>
+                    <div class="unique" style="margin-top: 4px;">
+                        <h4>{{ getAmountValue(item) | currency : "BRL" : "symbol-narrow" }}</h4>
+                        <div class="counter">
+                            <span class="minus" (click)="cartService.decrementAmount(item)">
+                                <i class="fi fi-rr-minus-small"></i>
+                            </span>
+                            <div class="text">{{item.quantity}}</div>
+                            <span class="more" (click)="cartService.incrementAmount(item)">
+                                <i class="fi fi-rr-plus-small"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            }
+        </div>
+        <div style="display: flex; flex-direction: column;gap: 10px;">
+            <div class="subtotal" style="padding: 0em 1em;">
+                <div class="message">
+                    <span>Sub-Total</span>
+                    <p>{{ cartService.cart().length }} {{ cartService.cart().length >= 1 ? "item" :
+                        "items" }}</p>
+                </div>
+                <div class="value">
+                    <h3>{{ total | currency : "BRL" : "symbol-narrow" }}</h3>
+                </div>
+            </div>
+            <button class="btn-buy" (click)="confirm()">Comprar</button>
+        </div>
+    </div>
+</app-sidebar>
+<!-- <header>
+    <nav>
+        <div class="establishment">
+            <img class="icon" src="/site/logo.png" alt="">
+            <!-- <div class="name">
+                Pizzaria <br>
+                Sapucaian's
+            </div> --
+        </div>
+        <div class="search">
+            <div class="i">
+                <i class="fi fi-br-search"></i>
+            </div>
+            <input type="text" placeholder="Procurar" [formControl]="search">
+        </div>
+        &nbsp;
+    </nav>
+</header> -->
+
+<ng-container *ngTemplateOutlet="orderAgain.buttonOpenAgain"></ng-container>
+<app-order-again #orderAgain style="position: absolute;"></app-order-again>
+
+@if(cartService.cart().length > 0){
+<div class="icon-cart" (click)="side.toogleActive()">
+    <i class="fi fi-rr-shopping-cart"></i>
+    <span class="text">{{total | currency : 'BRL'}}</span>
+    <p class="counter">{{cartService.cart().length}}</p>
+</div>
+}
+
+<main>
+    <section class="banner">
+        <div>
+            <div class="left">
+                <h1 class="title">Pizzaria Sapucaian's</h1>
+                <p class="effect">Descubra o sabor irresistível <br> que vai conquistar o seu paladar! </p>
+                <!-- <button>Comprar&nbsp;<i class="fi fi-rr-angle-circle-down"></i></button> -->
+            </div>
+            <div class="right">
+                <img src="/client/banner.png" alt="">
+            </div>
+        </div>
+    </section>
+
+    <header>
+        <div id="establishment" class="establishment">
+            <div class="icon">
+                <img src="/client/logo.png" alt="">
+            </div>
+            <div class="information">
+                <div class="name">
+                    <h1>Pizzaria Sapucaians</h1>
+                </div>
+                <ul class="status">
+                    <li class="pt" [ngClass]="{'open' : open, 'close' : !open}">
+                        <span class="point"></span>
+                        &nbsp; {{open ? 'Aberto' : 'Fechado'}}
+                    </li>
+                    <li class="time">
+                    <i class="fi fi-rr-clock-two"></i>
+                    &nbsp; {{time?.waitingTime | formatHours}}
+                </li>
+                <li class="deivery-time">
+                    <i class="fi fi-sr-moped"></i>
+                    &nbsp; {{time?.timeDelivery | formatHours}}
+                </li>
+                </ul>
+            </div>
+        </div>
+        <!-- <div class="info" (click)="info.active = true">
+        <i class="fi fi-rr-exclamation"></i>
+        <h2>Informações</h2>
+    </div> -->
+    </header>
+    <!-- <section class="categorys">
+        @for (item of categorys$ | async; track $index) {
+        <span (click)="scrollParaCategoria(item)" #categoriaSection class="categoria-section">{{item}}</span>
+        }
+    </section> -->
+
+    <div class="search">
+        <div class="i">
+            <i class="fi fi-br-search"></i>
+        </div>
+        <input type="text" placeholder="Procurar" [formControl]="search">
+    </div>
+    <br>
+    @for (item of products$ | async; track $index) {
+    <section class="menu">
+        <div class="title" [id]="'categoria-' + item.category">
+            <h3>{{item.category}}</h3>
+        </div>
+        <div class="content">
+            @for (product of item.products; track $index) {
+            <app-modal style="z-index: 3;" #pModal [title]="product?.name" (closeEvent)="clean()">
+
+                <div class="item_modal" style="color: black;" [formGroup]="productForm">
+                    <div class="view">
+                        <img [src]="product.photo | async" alt="">
+                    </div>
+                    <div class="item_modal_content">
+                        <div class="name">
+                            <h3 class="title">{{product?.name}}</h3>
+                        </div>
+                        <div class="information">
+                            <p class="description">{{product?.description}}</p>
+                            <h3 class="price">{{product?.price | currency : 'BRL'}}</h3>
+                            <div class="line"></div>
+                            @if (product.managers?.length > 0 && pModal.active) {
+                            <div class="additionals">
+                                <app-atributes-manager formControlName="atributes">
+                                    @for (manager of product.managers; track $index) {
+                                    <app-atributes #add [manager]="manager"></app-atributes>
+                                    }
+                                </app-atributes-manager>
+                            </div>
+                            }
+                            <h3>Observação</h3>
+                            <textarea class="observation" name="" id=""
+                                placeholder="(Opcional) Adicione um observção ao seu pedido"
+                                formControlName="observation" maxlength="150"></textarea>
+                            <p class="max" [ngClass]="{invalid: !productForm.controls.observation.valid}">{{productForm.controls.observation.value?.length}} / 150</p>
+                        </div>
+                        <div class="sub_total">
+                            @if(open){
+                            <div class="counter">
+                                <span class="minus" (click)="decrement()">
+                                    <i class="fi fi-rr-minus-small"></i>
+                                </span>
+
+                                <div class="text">{{ productForm.controls['quantity'].value }}</div>
+                                <span class="more" (click)="increment()">
+                                    <i class="fi fi-rr-plus-small"></i>
+                                </span>
+                            </div>
+                            <button (click)="add();">{{subtotal() | currency : 'BRL'}}Comprar</button>
+                            } @else {
+                            &nbsp;
+                            <p class="price-center">Preço: {{subtotal() | currency : 'BRL'}}</p>
+                            &nbsp;
+                            }
+                        </div>
+                    </div>
+                </div>
+            </app-modal>
+            <div class="item" (click)="pModal.toogleActive(); setProductToForm(product);" [ngClass]="{inavailable : !product.available}">
+                <div class="icon">
+                    <img [src]="product.photo | async" alt="">
+                </div>
+                <div>
+                    <h5 class="item_title">{{product?.name}}</h5>
+                    <div class="inf">
+                        <h4 class="price">{{product?.price | currency: 'BRL'}}</h4>
+                        <button><i class="fi fi-sr-plus-small"></i></button>
+                    </div>
+                </div>
+            </div>
+            }
+        </div>
+    </section>
+    } @empty {
+    <h1 style="color: var(--cor-texto-secundario);width: 90%;margin: auto; text-align: center; font-style: italic;" (click)="recarregarPagina()">Buscar items do cardapio... <i class="fi fi-rr-rotate-right"></i></h1>
+    }
+</main>

@@ -1,0 +1,49 @@
+<!-- <ng-template #listAdditionals> -->
+
+<div class="additional-wrapper" #wrapper [ngClass]="{'active': active}">
+    <header (click)="active = !active">
+        <div class="title">
+            <h3 class="name">{{manager().name }}</h3>
+            <div class="selections">
+                <!-- @if (additional.max > 0) { -->
+                Selecione até {{manager().max}} Opções,
+                <!-- } @else {
+                    Selecione até {{additional.additional?.length}} Opções,
+                    } -->
+                @if(manager().min > 0){
+                Minimo {{manager().min}}
+                }
+            </div>
+        </div>
+        @if (manager().min > 0) {
+        <div style="flex-grow: 1;">
+            <div class="required" style="float: right;">
+                Obrigatório
+            </div>
+        </div>
+        }
+        <div class="close-toggle">
+            <i class="fi fi-rr-caret-up"></i>
+        </div>
+    </header>
+    <div class="additional-content" [ngStyle]="getSize(additionals, wrapper.classList.contains('active'))">
+        <div class="additionals" #additionals>
+            @for (item of manager().atributesList; track $index) {
+            <div class="additional" #at [ngClass]="{'disabled' : desactive}" desativAdicionais [atribute]="item" [manager]="manager()">
+                <div class="checkbox">
+                    <i class="fi fi-rr-check"></i>
+                </div>
+                <div>
+                    <p class="name">{{item.name}}</p>
+                    @if (item.price > 0) {
+                    <h4>{{item?.price | currency: 'BRL'}}</h4>
+                    }
+                </div>
+            </div>
+            }
+        </div>
+    </div>
+</div>
+<!-- </ng-template>
+
+<ng-container *ngTemplateOutlet="listAdditionals"></ng-container> -->

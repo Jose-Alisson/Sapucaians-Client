@@ -1,0 +1,11 @@
+<div class="wrapper" #dropdown>
+    <div class="wrapper-header" (click)="active = !active" [ngClass]="{'active' : active, invalid: isEntered()}" #wrapper>
+        <span class="title">{{title}}</span>
+        <span class="arrow"><i class="fi fi-rr-caret-up"></i></span>
+    </div>
+    <div class="wrapper-body floating">
+        <ul>
+            <ng-content></ng-content>
+        </ul>
+    </div>
+</div>

@@ -1,0 +1,9 @@
+<div class="box-field">
+    <div class="field">
+        <input [ngClass]="{invalid: ngControl?.invalid && isEntered()}" [id]="name" type="text" [type]="type()" [placeholder]="title" [(ngModel)]="value" (focus)="OnTouched && OnTouched()" (input)="onChange && onChange(value)" [mask]="mask" [prefix]="prefix" thousandSeparator="." decimalMarker="," decimalScale="2" [dropSpecialCharacters]="dropMask" required>
+        <label [for]="name">{{title}}</label>
+    </div>
+    <div class="validate">
+        <ng-content></ng-content>
+    </div>
+</div>

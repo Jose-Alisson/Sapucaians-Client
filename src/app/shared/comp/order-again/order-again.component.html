@@ -1,0 +1,77 @@
+<ng-template #buttonOpenAgain>
+    <div class="open_again">
+        <button style="float: right;" (click)="historyModal.active = true"><i
+                class="fi fi-rr-time-forward"></i>&nbsp;&nbsp;&nbsp;Pedir
+            Novamente</button>
+    </div>
+</ng-template>
+
+
+<app-modal #historyModal title="Pedir Novamente" class="darken">
+    <div class="content">
+        @for (item of orders; track $index) {
+        <section>
+            <div>
+                <p style="display: flex;align-items: center;gap: 7px;"><i class="fi fi-rr-book-bookmark"></i> <span
+                        class="status" [ngClass]="item.status | lowercase">{{orderStatus[item.status]}}</span></p>
+                <p style="display: flex;align-items: center;gap: 10px;"><i class="fi fi-rr-clock-five"></i>
+                    {{item.dateCreation | findlyDate }}</p>
+            </div>
+            <div class="profile">
+                <p><i class="fi fi-rr-user"></i> {{item.profile.name}}</p>
+                <p><i class="fi fi-rr-phone-call"></i> {{item.profile.cellphone}}</p>
+            </div>
+            <div class="cart">
+                @for (amount of item.amounts; track $index) {
+                <p>{{amount.quantity}}x {{amount.product.name}} {{getAmountValue(amount) | currency : 'BRL'}}</p>
+                <ul style="list-style: none;">
+                    @for (atribute of amount.atributes; track $index) {
+                    <li style="margin-left: 15px;">{{atribute.name}}</li>
+                    }
+                </ul>
+                }
+            </div>
+            <div class="payment" style="display: flex; gap: 15px; align-items: center;">
+                <p><i class="fi fi-rr-credit-card"></i> {{methodText[item.payment?.method?.toLowerCase()]}}</p>
+                <p><i class="fi fi-rr-sack-dollar"></i> {{item.payment?.value | currency: "BRL"}}</p>
+
+                @if(item.status != "CANCELED"){
+                @if(item.payment?.status == "PG"){
+                <p class="payment_status pay"><i class="fi fi-rr-check-circle"></i>&nbsp;&nbsp;Pago</p>
+                } @else{
+                @if (item.payment?.method == "Pix" && item.status != "CANCELED") {
+                <button class="button_payment"><i class="fi fi-rr-coins"></i>&nbsp;Quero pagar</button>
+                }@else{
+                <p class="payment_status"><i class="fi fi-rr-cross-circle"></i>&nbsp;<strong>Não</strong> Pago</p>
+                }
+                }
+                }
+            </div>
+            <div class="address">
+                @if (item.address; as address) {
+                <p><i class="fi fi-rr-home"></i> {{address?.rua}}, N° {{address?.numero}}, {{address?.localidade}}</p>
+                <p><i class="fi fi-rr-moped"></i>&nbsp;<strong style="color: var(--cor-destaque);">
+                        +{{address?.deliveryValue | currency: "BRL"}}</strong></p>
+                } @else {
+                <p><i class="fi fi-rr-store-alt"></i> Loja</p>
+                }
+            </div>
+            <h3 style="text-align: right;">Total: <span style="color: var(--cor-destaque);">{{getTotalOrderValue(item)|
+                    currency: 'BRL'}}</span>
+            </h3>
+            <div style="display: flex;gap: 15px;justify-content: flex-end;">
+                @switch (item.status) {
+                @case ("CREATED") {
+                @if(!item.payment?.isPayment){
+                <button class="again" (click)="redirectUpdateOrder(item)">Alterar pedido</button>
+                }
+                }
+                @case ("FINISHED") {
+                <button class="again" (click)="again(item)">Pedir Novamente</button>
+                }
+                }
+            </div>
+        </section>
+        }
+    </div>
+</app-modal>
